@@ -29,24 +29,6 @@
         const r = el.getBoundingClientRect();
         return { x: r.left + window.scrollX, y: r.top + window.scrollY, w: r.width, h: r.height };
     };
-    const ROBOT = (() => {
-        const grid = rows => {
-            let out = '';
-            rows.forEach((row, y) => [...row].forEach((ch, x) => {
-                if (ch !== '.') out += `<rect class="${ch}" x="${x}" y="${y}" width="1" height="1"/>`;
-            }));
-            return out;
-        };
-        const E = '..............';
-        const base = [
-            '.......a......', '.......b......', '....bbbbbbb...', '....bsesesb...',
-            '....bsssssb...', '....bbbbbbb...', '...bbbbbbbbb..', E,
-            '...bbbbbbbbb..', '....bbbbbbb...', '....bb...bb...', '...bbb...bbb..'
-        ];
-        const reach = [E, E, E, E, E, E, 'k..bbbbbbbbb..', 'cclbbbbbbbbb..', 'k..bbbbbbbbb..'];
-        const pull = [E, E, E, E, E, E, E, '.ccbbbbbbbbb..'];
-        return `<svg width="28" height="24" viewBox="0 0 14 12" shape-rendering="crispEdges">${grid(base)}<g class="t0">${grid(reach)}</g><g class="t1">${grid(pull)}</g></svg>`;
-    })();
 
     const agents = [];
 
@@ -98,6 +80,30 @@
         return `<svg viewBox="0 0 96 104" width="96" height="104"><g class="wa">${A}</g><g class="wb">${B}</g>${upper}</svg>`;
     })();
 
+    const CLONE = (() => {
+        const neck = NECK_ART.replace('Z" fill="#111"/>', 'Z" style="fill:var(--tie,#111)"/>');
+        const coat = `<path d="M29 62h38l6 30H23z" fill="${TUX}" stroke="${TUX_LINE}" stroke-width="1"/><circle cx="48" cy="85" r="1" fill="${TUX_LINE}"/>`;
+        const right = `<path d="M65 64l7 22-7 3-8-22z" fill="${TUX}" stroke="${TUX_LINE}" stroke-width="0.8"/><ellipse cx="69" cy="88" rx="3.6" ry="3" fill="${SKIN}" stroke="${SKIN_LINE}" stroke-width="0.6"/>`;
+        const arm = (d, hx, hy) => `<path d="${d}" fill="${TUX}" stroke="${TUX_LINE}" stroke-width="0.8"/><ellipse cx="${hx}" cy="${hy}" rx="3.6" ry="3" fill="${SKIN}" stroke="${SKIN_LINE}" stroke-width="0.6"/>`;
+        const reach = arm('M32 64L14 70l1 6 19-3z', 13, 73);
+        const pull = arm('M32 64L20 78l5 4 12-12z', 21, 81);
+        const leg = (x, w) => `<rect x="${x}" y="91" width="${w}" height="10" fill="#1c1917"/><path d="M${x - 1} 100h${w + 4}q2 1 1 4h-${w + 5}z" fill="#0c0a09"/>`;
+        const suit = s => s
+            .replaceAll(`fill="${TUX}" stroke="${TUX_LINE}"`, `style="fill:var(--suit,${TUX});stroke:var(--suitl,${TUX_LINE})"`)
+            .replaceAll(`fill="${TUX_LINE}"`, `style="fill:var(--suitl,${TUX_LINE})"`);
+        return `<svg class="clone" width="28" height="44" viewBox="16 4 64 100">${leg(34, 10)}${leg(52, 10)}${suit(coat + right)}${HEAD_ART}${suit(neck)}<g class="t0">${suit(reach)}</g><g class="t1">${suit(pull)}</g></svg>`;
+    })();
+    const OUTFITS = [
+        ['#1e3a8a', '#172554', '#facc15'],
+        ['#166534', '#14532d', '#f97316'],
+        ['#7f1d1d', '#450a0a', '#f5f5f4'],
+        ['#7dd3fc', '#0284c7', '#9333ea'],
+        ['#44403c', '#292524', '#ec4899'],
+        ['#ca8a04', '#854d0e', '#1e3a8a'],
+        ['#7e22ce', '#581c87', '#a3e635'],
+        ['#fb7185', '#be123c', '#0f766e']
+    ];
+
     function lap() {
         const r = pixel.getBoundingClientRect();
         return { x: r.left + window.scrollX + r.width / 2 - 2, y: r.top + window.scrollY + r.height * 14 / 24 - 6 };
@@ -129,7 +135,13 @@
     function spawn(role, x, y, opts = {}) {
         const el = document.createElement('div');
         el.className = 'agent' + (opts.lead ? ' lead' : '');
-        el.innerHTML = ROBOT + '<span class="tag"><b></b><i></i></span>';
+        el.innerHTML = CLONE + '<span class="tag"><b></b><i></i></span>';
+        if (!opts.lead) {
+            const [s, l, t] = OUTFITS[(agents.length - 1 + OUTFITS.length) % OUTFITS.length];
+            el.style.setProperty('--suit', s);
+            el.style.setProperty('--suitl', l);
+            el.style.setProperty('--tie', t);
+        }
         el.querySelector('b').textContent = role;
         layer.appendChild(el);
         const a = {

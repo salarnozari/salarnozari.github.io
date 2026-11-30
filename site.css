@@ -190,6 +190,12 @@ h1 {
     filter: drop-shadow(0 1px 1.5px rgba(28, 25, 23, 0.25));
 }
 
+.agent svg.clone {
+    margin: -35px 0 0 0;
+    image-rendering: auto;
+    overflow: visible;
+}
+
 .agent svg .b,
 .agent svg .l {
     fill: var(--ink);
