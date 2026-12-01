@@ -93,16 +93,80 @@
             .replaceAll(`fill="${TUX_LINE}"`, `style="fill:var(--suitl,${TUX_LINE})"`);
         return `<svg class="clone" width="28" height="44" viewBox="16 4 64 100">${leg(34, 10)}${leg(52, 10)}${suit(coat + right)}${HEAD_ART}${suit(neck)}<g class="t0">${suit(reach)}</g><g class="t1">${suit(pull)}</g></svg>`;
     })();
-    const OUTFITS = [
-        ['#1e3a8a', '#172554', '#facc15'],
-        ['#166534', '#14532d', '#f97316'],
-        ['#7f1d1d', '#450a0a', '#f5f5f4'],
-        ['#7dd3fc', '#0284c7', '#9333ea'],
-        ['#44403c', '#292524', '#ec4899'],
-        ['#ca8a04', '#854d0e', '#1e3a8a'],
-        ['#7e22ce', '#581c87', '#a3e635'],
-        ['#fb7185', '#be123c', '#0f766e']
-    ];
+    const ROBOTS = (() => {
+        const INK = '#1c1917';
+        const O = `stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"`;
+        const tube = (d, c, w = 4) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 2.4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+        const hand = (x, y, c = '#9ca3af', r = 3) => `<path d="M${x - r} ${y - 1.6}l-2.8 -1.8M${x - r} ${y + 1.6}l-2.8 1.8" stroke="${INK}" stroke-width="1.5" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${O}/>`;
+        const collar = c => `<rect x="39" y="60" width="18" height="5.5" rx="2" fill="${c}" ${O}/><path d="M43.5 60v5.5M48 60v5.5M52.5 60v5.5" stroke="${INK}" stroke-width="0.6"/>`;
+        const arms = (c, w = 3.6, hc = '#9ca3af') => ({
+            right: tube('M63 70Q71 78 69 88', c, w) + hand(69, 90.5, hc),
+            t0: tube('M33 70Q23 70 16 68', c, w) + hand(14, 68, hc),
+            t1: tube('M33 70Q25 78 27 87', c, w) + hand(27, 89.5, hc)
+        });
+        const build = (back, a, front = '', t0x = '', t1x = '') => ({ back: a.right + back, front, t0: a.t0 + t0x, t1: a.t1 + t1x });
+
+        const boxy = (() => {
+            const c = '#9ca3af';
+            const back = `<rect x="38" y="91" width="6" height="9" fill="#6b7280" ${O}/><rect x="52" y="91" width="6" height="9" fill="#6b7280" ${O}/><rect x="34.5" y="98.5" width="12" height="5" rx="1.5" fill="#4b5563" ${O}/><rect x="49.5" y="98.5" width="12" height="5" rx="1.5" fill="#4b5563" ${O}/><rect x="31" y="63" width="34" height="29" rx="3" fill="${c}" ${O}/><rect x="37" y="69" width="22" height="12" rx="2" fill="#1f2937"/><circle cx="42" cy="75" r="3.2" fill="#fbbf24"/><path d="M42 75l2 -2" stroke="${INK}" stroke-width="1"/><circle cx="50" cy="75" r="1.8" fill="#ef4444"/><circle cx="55" cy="75" r="1.8" fill="#22c55e"/><path d="M37 85H59M37 88H59" stroke="#6b7280" stroke-width="1.2"/>`;
+            return build(back, arms('#6b7280'), collar('#4b5563'));
+        })();
+
+        const treads = (() => {
+            const c = '#f97316';
+            const wheels = [33, 43, 53, 63].map(x => `<circle cx="${x}" cy="96" r="3.6" fill="#9ca3af" ${O}/><circle cx="${x}" cy="96" r="1" fill="${INK}"/>`).join('');
+            const back = `<rect x="25" y="89" width="46" height="14" rx="7" fill="#374151" ${O}/>${wheels}<path d="M34 63H62L66 89H30Z" fill="${c}" ${O}/><rect x="40" y="70" width="16" height="10" rx="1.5" fill="#1f2937"/><path d="M42 73H54M42 76H54" stroke="#fdba74" stroke-width="1.2"/><circle cx="36" cy="85" r="1.2" fill="#7c2d12"/><circle cx="60" cy="85" r="1.2" fill="#7c2d12"/>`;
+            return build(back, arms('#6b7280'), collar('#c2410c'));
+        })();
+
+        const unicycle = (() => {
+            const c = '#0ea5e9';
+            const spokes = r => `<path d="M48 96m-6 0h12M48 96m0 -6v12" stroke="#9ca3af" stroke-width="1" transform="rotate(${r} 48 96)"/>`;
+            const back = `${tube('M48 86V93', '#6b7280', 3)}<circle cx="48" cy="96" r="7.5" fill="#1f2937" ${O}/><ellipse cx="48" cy="75" rx="15" ry="13" fill="${c}" ${O}/><path d="M33.5 77Q48 82 62.5 77" fill="none" stroke="#0369a1" stroke-width="2"/><circle cx="48" cy="71" r="2.6" fill="#e0f2fe" ${O}/>`;
+            const hub = `<circle cx="48" cy="96" r="2.2" fill="#e5e7eb" ${O}/>`;
+            return build(back, arms('#94a3b8'), collar('#0369a1') + hub, spokes(0), spokes(45));
+        })();
+
+        const walker = (() => {
+            const c = '#8b5cf6';
+            const legs = ['M34 81L24 88L20 102', 'M40 84L36 93L35 102', 'M62 81L72 88L76 102', 'M56 84L60 93L61 102'].map(d => tube(d, '#6d28d9', 2.8)).join('');
+            const back = `${legs}<path d="M36 63H60L67 74L60 86H36L29 74Z" fill="${c}" ${O}/><circle cx="48" cy="74" r="4" fill="#f0abfc" ${O}/><circle cx="48" cy="74" r="1.6" fill="#86198f"/><path d="M33 74H40M56 74H63" stroke="#6d28d9" stroke-width="1.2"/>`;
+            return build(back, arms('#a78bfa'), collar('#6d28d9'));
+        })();
+
+        const jet = (() => {
+            const c = '#e5e7eb';
+            const flame = h => `<path d="M43 94Q48 ${94 + h} 53 94Z" fill="#f97316"/><path d="M45 94Q48 ${94 + h * 0.6} 51 94Z" fill="#fde047"/>`;
+            const back = `<path d="M41 88H55L53 94H43Z" fill="#6b7280" ${O}/><rect x="34" y="62" width="28" height="27" rx="12" fill="${c}" ${O}/><rect x="34" y="74" width="28" height="5" fill="#ef4444"/><rect x="34" y="62" width="28" height="27" rx="12" fill="none" ${O}/><circle cx="48" cy="70" r="2" fill="#3b82f6"/>`;
+            return build(back, arms('#cbd5e1'), collar('#ef4444'), flame(13), flame(8));
+        })();
+
+        const brawny = (() => {
+            const c = '#eab308';
+            const back = `<rect x="37" y="86" width="8" height="11" fill="#57534e" ${O}/><rect x="51" y="86" width="8" height="11" fill="#57534e" ${O}/><rect x="30" y="96.5" width="16" height="6.5" rx="2" fill="#292524" ${O}/><rect x="50" y="96.5" width="16" height="6.5" rx="2" fill="#292524" ${O}/>${tube('M67 72Q75 82 72 90', '#57534e', 5.5)}${hand(72, 93, '#eab308', 4)}<rect x="34" y="63" width="28" height="24" rx="4" fill="${c}" ${O}/><path d="M34 80H62V87H34Z" fill="#292524"/><path d="M37 80l-3 4M43 80l-5 7M49 80l-5 7M55 80l-5 7M61 80l-5 7" stroke="${c}" stroke-width="1.6"/><circle cx="30" cy="68" r="8" fill="${c}" ${O}/><circle cx="66" cy="68" r="8" fill="${c}" ${O}/><circle cx="30" cy="68" r="2" fill="#a16207"/><circle cx="66" cy="68" r="2" fill="#a16207"/>`;
+            const a = { right: '', t0: tube('M26 73Q17 75 12 73', '#57534e', 5.5) + hand(10, 73, '#eab308', 4), t1: tube('M26 73Q21 82 24 90', '#57534e', 5.5) + hand(24, 93, '#eab308', 4) };
+            return build(back, a, collar('#57534e'));
+        })();
+
+        const android = (() => {
+            const c = '#f8fafc';
+            const back = `${tube('M44 87L43 100', c, 3)}${tube('M52 87L53 100', c, 3)}<ellipse cx="42" cy="102" rx="4" ry="1.8" fill="#3b82f6" ${O}/><ellipse cx="54" cy="102" rx="4" ry="1.8" fill="#3b82f6" ${O}/><path d="M37 63H59Q61 77 55 88H41Q35 77 37 63Z" fill="${c}" ${O}/><path d="M48 76V88M40 67Q48 70 56 67" fill="none" stroke="#3b82f6" stroke-width="0.9"/><circle cx="48" cy="72" r="2.8" fill="#60a5fa" ${O}/><circle cx="48" cy="72" r="1.1" fill="#ffffff"/>`;
+            return build(back, arms(c, 2.6, '#3b82f6'), collar('#3b82f6'));
+        })();
+
+        const tin = (() => {
+            const c = '#dc2626';
+            const spring = x => `<path d="M${x} 89l-3 1.8l6 1.8l-6 1.8l6 1.8l-6 1.8l3 1.4" fill="none" stroke="#9ca3af" stroke-width="1.6" stroke-linejoin="round"/>`;
+            const rivets = [37, 43, 49, 55, 59].map(x => `<circle cx="${x}" cy="66" r="0.9" fill="#fcd34d"/><circle cx="${x}" cy="86" r="0.9" fill="#fcd34d"/>`).join('');
+            const key = w => `<ellipse cx="73" cy="70" rx="${w}" ry="3" fill="#fcd34d" ${O}/><ellipse cx="73" cy="78" rx="${w}" ry="3" fill="#fcd34d" ${O}/><rect x="71.8" y="70" width="2.4" height="8" fill="#fcd34d" ${O}/>`;
+            const back = `${spring(42)}${spring(54)}<ellipse cx="42" cy="102" rx="5" ry="2" fill="${INK}"/><ellipse cx="54" cy="102" rx="5" ry="2" fill="${INK}"/>${tube('M63 74H70', '#a16207', 2)}<rect x="33" y="62" width="30" height="28" rx="8" fill="${c}" ${O}/>${rivets}<rect x="40" y="71" width="16" height="9" rx="2" fill="#fef3c7" ${O}/><path d="M43 75.5h10" stroke="${c}" stroke-width="1.4"/>`;
+            const a = arms('#9ca3af');
+            return { back: back, front: collar('#a16207'), t0: a.t0 + key(3.4), t1: a.t1 + key(1.2) };
+        })();
+
+        return [boxy, treads, unicycle, walker, jet, brawny, android, tin].map(k =>
+            `<svg class="clone" width="28" height="44" viewBox="16 4 64 100">${k.back}<g class="t0">${k.t0}</g><g class="t1">${k.t1}</g>${HEAD_ART}${k.front}</svg>`);
+    })();
 
     function lap() {
         const r = pixel.getBoundingClientRect();
@@ -135,13 +199,8 @@
     function spawn(role, x, y, opts = {}) {
         const el = document.createElement('div');
         el.className = 'agent' + (opts.lead ? ' lead' : '');
-        el.innerHTML = CLONE + '<span class="tag"><b></b><i></i></span>';
-        if (!opts.lead) {
-            const [s, l, t] = OUTFITS[(agents.length - 1 + OUTFITS.length) % OUTFITS.length];
-            el.style.setProperty('--suit', s);
-            el.style.setProperty('--suitl', l);
-            el.style.setProperty('--tie', t);
-        }
+        const body = opts.lead ? CLONE : ROBOTS[(agents.length - 1 + ROBOTS.length) % ROBOTS.length];
+        el.innerHTML = body + '<span class="tag"><b></b><i></i></span>';
         el.querySelector('b').textContent = role;
         layer.appendChild(el);
         const a = {
